@@ -37,7 +37,7 @@ FilmNode* cariFilmByKode(FilmNode* head, const string& kode) {
 bool tambahFilmDirect(FilmNode*& head, const string& kode, const string& judul, const string& genre, const string& jamTayang, long long harga) {
     string kodeUnik = keHurufBesar(trim(kode));
     if (cariFilmByKode(head, kodeUnik) != nullptr) {
-        return false; // Aturan : Kode film tidak boleh sama
+        return false;
     }
 
     FilmNode* baru = new FilmNode;
