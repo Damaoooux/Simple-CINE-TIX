@@ -4,6 +4,10 @@
 
 using namespace std;
 
+void inisialisasiFilm(ListFilm& daftar) {
+    daftar.head = nullptr;
+}
+
 void inisialisasiKursi(FilmNode* film) {
     for (int i = 0; i < BARIS_KURSI; ++i) {
         for (int j = 0; j < KOLOM_KURSI; ++j) {
@@ -12,7 +16,7 @@ void inisialisasiKursi(FilmNode* film) {
     }
 }
 
-int hitungSisaKursiFilm(const FilmNode* film) {
+int hitungSisaKursiFilm(FilmNode* film) {
     int kosong = 0;
     for (int i = 0; i < BARIS_KURSI; ++i) {
         for (int j = 0; j < KOLOM_KURSI; ++j) {
@@ -22,9 +26,9 @@ int hitungSisaKursiFilm(const FilmNode* film) {
     return kosong;
 }
 
-FilmNode* cariFilmByKode(FilmNode* head, const string& kode) {
+FilmNode* cariFilmByKode(ListFilm& daftar, string kode) {
     string target = keHurufBesar(trim(kode));
-    FilmNode* curr = head;
+    FilmNode* curr = daftar.head;
     while (curr != nullptr) {
         if (keHurufBesar(curr->kode) == target) {
             return curr;
@@ -34,9 +38,9 @@ FilmNode* cariFilmByKode(FilmNode* head, const string& kode) {
     return nullptr;
 }
 
-bool tambahFilmDirect(FilmNode*& head, const string& kode, const string& judul, const string& genre, const string& jamTayang, long long harga) {
+bool tambahFilmDirect(ListFilm& daftar, string kode, string judul, string genre, string jamTayang, long long harga) {
     string kodeUnik = keHurufBesar(trim(kode));
-    if (cariFilmByKode(head, kodeUnik) != nullptr) {
+    if (cariFilmByKode(daftar, kodeUnik) != nullptr) {
         return false; // Aturan: Kode film tidak boleh sama
     }
 
@@ -50,10 +54,10 @@ bool tambahFilmDirect(FilmNode*& head, const string& kode, const string& judul, 
     inisialisasiKursi(baru);
     baru->next = nullptr;
 
-    if (head == nullptr) {
-        head = baru;
+    if (daftar.head == nullptr) {
+        daftar.head = baru;
     } else {
-        FilmNode* curr = head;
+        FilmNode* curr = daftar.head;
         while (curr->next != nullptr) {
             curr = curr->next;
         }
@@ -62,8 +66,8 @@ bool tambahFilmDirect(FilmNode*& head, const string& kode, const string& judul, 
     return true;
 }
 
-void tampilkanDaftarFilm(FilmNode* head) {
-    if (head == nullptr) {
+void tampilkanDaftarFilm(ListFilm& daftar) {
+    if (daftar.head == nullptr) {
         cout << CLR_YELLOW << "  [i] Belum ada data film yang tersedia.\n" << CLR_RESET;
         return;
     }
@@ -74,11 +78,11 @@ void tampilkanDaftarFilm(FilmNode* head) {
          << setw(14) << "Genre"
          << setw(10) << "Jam"
          << setw(13) << "Harga"
-         << setw(8)  << "Terjual"
+         << setw(10) << "Terjual"
          << setw(6)  << "Sisa" << "\n" << CLR_RESET;
-    cout << CLR_DIM << string(83, '-') << CLR_RESET << "\n";
+    cout << CLR_DIM << string(85, '-') << CLR_RESET << "\n";
 
-    FilmNode* curr = head;
+    FilmNode* curr = daftar.head;
     while (curr != nullptr) {
         string judulTampil = curr->judul;
         if (judulTampil.length() > 22) judulTampil = judulTampil.substr(0, 19) + "...";
@@ -91,18 +95,18 @@ void tampilkanDaftarFilm(FilmNode* head) {
              << setw(14) << genreTampil
              << setw(10) << curr->jamTayang
              << setw(13) << formatRupiah(curr->harga)
-             << setw(8)  << curr->tiketTerjual
+             << setw(10) << curr->tiketTerjual
              << CLR_GREEN << setw(6) << hitungSisaKursiFilm(curr) << CLR_RESET << "\n";
         curr = curr->next;
     }
 }
 
-void menuTambahFilm(FilmNode*& head) {
+void menuTambahFilm(ListFilm& daftar) {
     bersihkanLayar();
     cetakHeader("KELOLA FILM > TAMBAH FILM BARU");
 
     string kode = keHurufBesar(bacaTeksWajib("  Kode Film (unik, misal F04) : "));
-    if (cariFilmByKode(head, kode) != nullptr) {
+    if (cariFilmByKode(daftar, kode) != nullptr) {
         cout << CLR_RED << "\n  [X] Gagal! Kode film '" << kode << "' sudah terdaftar." << CLR_RESET << "\n";
         jeda();
         return;
@@ -113,7 +117,7 @@ void menuTambahFilm(FilmNode*& head) {
     string jamTayang = bacaTeksWajib("  Jam Tayang (misal 19:30)    : ");
     long long harga  = bacaHarga    ("  Harga Tiket (Rp)            : ");
 
-    if (tambahFilmDirect(head, kode, judul, genre, jamTayang, harga)) {
+    if (tambahFilmDirect(daftar, kode, judul, genre, jamTayang, harga)) {
         cout << CLR_GREEN << "\n  [OK] Film '" << judul << "' (" << kode << ") berhasil ditambahkan!" << CLR_RESET << "\n";
     } else {
         cout << CLR_RED << "\n  [X] Gagal menambahkan film." << CLR_RESET << "\n";
@@ -121,17 +125,17 @@ void menuTambahFilm(FilmNode*& head) {
     jeda();
 }
 
-void menuUbahFilm(FilmNode* head) {
+void menuUbahFilm(ListFilm& daftar) {
     bersihkanLayar();
     cetakHeader("KELOLA FILM > UBAH DATA FILM");
-    tampilkanDaftarFilm(head);
-    if (head == nullptr) {
+    tampilkanDaftarFilm(daftar);
+    if (daftar.head == nullptr) {
         jeda();
         return;
     }
 
     string kode = bacaTeksWajib("\n  Masukkan Kode Film yang ingin diubah: ");
-    FilmNode* target = cariFilmByKode(head, kode);
+    FilmNode* target = cariFilmByKode(daftar, kode);
     if (target == nullptr) {
         cout << CLR_RED << "  [X] Film dengan kode '" << keHurufBesar(kode) << "' tidak ditemukan." << CLR_RESET << "\n";
         jeda();
@@ -168,17 +172,17 @@ void menuUbahFilm(FilmNode* head) {
     jeda();
 }
 
-void menuHapusFilm(FilmNode*& head) {
+void menuHapusFilm(ListFilm& daftar) {
     bersihkanLayar();
     cetakHeader("KELOLA FILM > HAPUS FILM");
-    tampilkanDaftarFilm(head);
-    if (head == nullptr) {
+    tampilkanDaftarFilm(daftar);
+    if (daftar.head == nullptr) {
         jeda();
         return;
     }
 
     string kode = keHurufBesar(bacaTeksWajib("\n  Masukkan Kode Film yang ingin dihapus: "));
-    FilmNode* curr = head;
+    FilmNode* curr = daftar.head;
     FilmNode* prev = nullptr;
 
     while (curr != nullptr && keHurufBesar(curr->kode) != kode) {
@@ -201,7 +205,7 @@ void menuHapusFilm(FilmNode*& head) {
     }
 
     if (prev == nullptr) {
-        head = curr->next;
+        daftar.head = curr->next;
     } else {
         prev->next = curr->next;
     }
@@ -212,17 +216,17 @@ void menuHapusFilm(FilmNode*& head) {
     jeda();
 }
 
-void menuCariFilm(FilmNode* head) {
+void menuCariFilm(ListFilm& daftar) {
     bersihkanLayar();
     cetakHeader("KELOLA FILM > CARI FILM");
-    if (head == nullptr) {
+    if (daftar.head == nullptr) {
         cout << CLR_YELLOW << "  [i] Belum ada data film.\n" << CLR_RESET;
         jeda();
         return;
     }
 
     string kataKunci = keHurufBesar(bacaTeksWajib("  Masukkan Kode / Judul / Genre yang dicari: "));
-    FilmNode* curr = head;
+    FilmNode* curr = daftar.head;
     int ditemukan = 0;
 
     cout << "\n";
@@ -241,9 +245,9 @@ void menuCariFilm(FilmNode* head) {
                      << setw(14) << "Genre"
                      << setw(10) << "Jam"
                      << setw(13) << "Harga"
-                     << setw(8)  << "Terjual"
+                     << setw(10) << "Terjual"
                      << setw(6)  << "Sisa" << "\n" << CLR_RESET;
-                cout << CLR_DIM << string(83, '-') << CLR_RESET << "\n";
+                cout << CLR_DIM << string(85, '-') << CLR_RESET << "\n";
             }
             cout << left
                  << CLR_CYAN << setw(8) << curr->kode << CLR_RESET
@@ -251,7 +255,7 @@ void menuCariFilm(FilmNode* head) {
                  << setw(14) << curr->genre.substr(0, 12)
                  << setw(10) << curr->jamTayang
                  << setw(13) << formatRupiah(curr->harga)
-                 << setw(8)  << curr->tiketTerjual
+                 << setw(10) << curr->tiketTerjual
                  << CLR_GREEN << setw(6) << hitungSisaKursiFilm(curr) << CLR_RESET << "\n";
             ditemukan++;
         }
@@ -266,7 +270,7 @@ void menuCariFilm(FilmNode* head) {
     jeda();
 }
 
-void menuKelolaFilm(FilmNode*& head) {
+void menuKelolaFilm(ListFilm& daftar) {
     while (true) {
         bersihkanLayar();
         cetakHeader("MENU 1 : KELOLA FILM");
@@ -280,25 +284,25 @@ void menuKelolaFilm(FilmNode*& head) {
 
         int pilih = bacaAngka("  Pilih sub-menu [0-5]: ", 0, 5);
         switch (pilih) {
-            case 1: menuTambahFilm(head); break;
+            case 1: menuTambahFilm(daftar); break;
             case 2:
                 bersihkanLayar();
                 cetakHeader("KELOLA FILM > DAFTAR FILM");
-                tampilkanDaftarFilm(head);
+                tampilkanDaftarFilm(daftar);
                 jeda();
                 break;
-            case 3: menuUbahFilm(head); break;
-            case 4: menuHapusFilm(head); break;
-            case 5: menuCariFilm(head); break;
+            case 3: menuUbahFilm(daftar); break;
+            case 4: menuHapusFilm(daftar); break;
+            case 5: menuCariFilm(daftar); break;
             case 0: return;
         }
     }
 }
 
-void hapusSemuaFilm(FilmNode*& head) {
-    while (head != nullptr) {
-        FilmNode* temp = head;
-        head = head->next;
+void hapusSemuaFilm(ListFilm& daftar) {
+    while (daftar.head != nullptr) {
+        FilmNode* temp = daftar.head;
+        daftar.head = daftar.head->next;
         delete temp;
     }
 }
